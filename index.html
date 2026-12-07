@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>orbit → Claude</title>
+<!--
+  Brücke von orbit (claude.ai-Seite) zur Claude-App am PC.
+  orbit darf keine claude://-Links öffnen, nur normale Web-Links. Diese Seite nimmt den Prompt
+  aus dem Teil hinter # (geht nie an einen Server) und leitet an claude://code/new weiter.
+  Erlaubt sind nur q, folder und mode; Ziel ist immer claude://code/new.
+  Quelle: Claude-Workflow/dashboard/orbit-start/index.html (privates Repo), veröffentlicht im Repo orbit-start.
+-->
+<style>
+:root { color-scheme: light dark; --bg: light-dark(#faf9f7, #1f1e1d); --fg: light-dark(#1f1e1d, #f0eee9); --sub: light-dark(#6b6862, #a8a49c); --acc: #c8643b }
+* { box-sizing: border-box }
+body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; padding: 24px }
+main { max-width: 420px; text-align: center }
+.logo { width: 44px; height: 44px; border-radius: 12px; background: var(--acc); margin: 0 auto 18px }
+h1 { font-size: 22px; margin: 0 0 6px }
+p { color: var(--sub); margin: 0 0 20px; font-size: 15px }
+a, button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border-radius: 10px; font: 600 15px system-ui, sans-serif; text-decoration: none; border: 0; cursor: pointer; margin: 4px }
+.pri { background: var(--acc); color: #fff }
+.sec { background: transparent; color: var(--fg); border: 1px solid color-mix(in srgb, var(--fg) 25%, transparent) }
+.err { color: #c0392b }
+</style>
+</head>
+<body>
+<main>
+  <div class="logo" aria-hidden="true"></div>
+  <h1 id="h">Claude wird geöffnet …</h1>
+  <p id="t">Fragt der Browser „Claude öffnen?“: bestätigen, am besten mit „Immer erlauben“.</p>
+  <a class="pri" id="go" href="#">In Claude öffnen</a>
+  <button class="sec" id="cp" type="button">Prompt kopieren</button>
+</main>
+<script>
+{
+  const src = new URLSearchParams(location.hash.slice(1)), out = new URLSearchParams();
+  for (const k of ["q", "folder", "mode"]) if (src.get(k)) out.set(k, src.get(k));
+  const go = document.getElementById("go"), cp = document.getElementById("cp");
+  if (!out.get("q")) {
+    document.getElementById("h").textContent = "Kein Prompt gefunden";
+    document.getElementById("t").textContent = "Diese Seite wird aus orbit über „In Claude starten“ geöffnet.";
+    document.getElementById("t").className = "err";
+    go.hidden = cp.hidden = true;
+  } else {
+    const url = "claude://code/new?" + out.toString().replace(/\+/g, "%20");
+    go.href = url;
+    cp.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(out.get("q")); cp.textContent = "Kopiert ✓"; } catch (e) { cp.textContent = "Kopieren ging nicht"; }
+    });
+    setTimeout(() => { location.href = url; }, 150);
+    setTimeout(() => { document.getElementById("h").textContent = "Claude ist offen?"; document.getElementById("t").textContent = "Dann kannst du diesen Tab schließen. Sonst unten klicken."; }, 2500);
+  }
+}
+</script>
+</body>
+</html>
